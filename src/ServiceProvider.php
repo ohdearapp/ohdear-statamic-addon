@@ -1,51 +1,53 @@
 <?php
 
-namespace Jonassiewertsen\OhDear;
+namespace OhDear\StatamicAddon;
 
-use Jonassiewertsen\OhDear\Providers\CommandServiceProvider;
+use Illuminate\Foundation\Events\MaintenanceModeDisabled;
+use Illuminate\Foundation\Events\MaintenanceModeEnabled;
+use OhDear\PhpSdk\OhDear as OhDearSdk;
+use OhDear\StatamicAddon\Console\Commands\MaintenanceCommand;
+use OhDear\StatamicAddon\Listeners\StartMaintenancePeriod;
+use OhDear\StatamicAddon\Listeners\StopMaintenancePeriod;
+use OhDear\StatamicAddon\Widgets\OhDearWidget;
+use Statamic\CP\Navigation\Nav as Navigation;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Permission;
 use Statamic\Providers\AddonServiceProvider;
 
 class ServiceProvider extends AddonServiceProvider
 {
+    protected $viewNamespace = 'oh-dear';
+
     protected $routes = [
-        'cp' => __DIR__ . '/../routes/cp.php',
+        'cp' => __DIR__.'/../routes/cp.php',
     ];
 
     protected $widgets = [
-        \Jonassiewertsen\OhDear\Widgets\OhDear::class,
+        OhDearWidget::class,
     ];
 
-    public function boot()
+    protected $commands = [
+        MaintenanceCommand::class,
+    ];
+
+    protected $listen = [
+        MaintenanceModeEnabled::class => [StartMaintenancePeriod::class],
+        MaintenanceModeDisabled::class => [StopMaintenancePeriod::class],
+    ];
+
+    public function register(): void
     {
-        parent::boot();
+        $this->app->bind(OhDearSdk::class, fn () => new OhDearSdk((string) config('oh-dear.api_key')));
 
-        $this->loadViewsFrom(__DIR__ . '/../resources/views/', 'oh-dear');
-        $this->mergeConfigFrom(__DIR__ . '/../config/config.php', 'oh-dear');
-        $this->loadTranslationsFrom(__DIR__ . '/../resources/lang', 'oh-dear');
-
-        if ($this->app->runningInConsole()) {
-            $this->publishes([
-                __DIR__ . '/../resources/lang' => resource_path('lang/vendor/jonassiewertsen/ohDear/'),
-            ], 'Statamic Oh Dear lang file');
-
-            $this->publishes([
-                __DIR__ . '/../config/config.php' => config_path('statamic/oh-dear.php'),
-            ], 'Statamic Oh Dear config file');
-        }
-
-        $this->bootNavigation();
-        $this->bootPermissions();
-        $this->registerServiceProviders();
+        $this->app->scoped(OhDear::class);
     }
 
-    private function bootNavigation(): void
+    public function bootAddon(): void
     {
-        Nav::extend(function ($nav) {
+        Nav::extend(function (Navigation $nav) {
             $nav->create('Oh Dear')
-                ->icon('earth')
                 ->section('Tools')
+                ->icon('chart-monitoring-indicator')
                 ->route('oh-dear.index')
                 ->can('show ohdear')
                 ->children([
@@ -55,20 +57,11 @@ class ServiceProvider extends AddonServiceProvider
                     $nav->item(__('oh-dear::lang.certificate_health'))->route('oh-dear.certificate-health'),
                 ]);
         });
-    }
 
-    private function bootPermissions(): void
-    {
-        $this->app->booted(function () {
+        Permission::extend(function () {
             Permission::group('ohdear', 'Oh Dear', function () {
-                Permission::register('show ohdear')
-                    ->label(__('oh-dear::lang.show'));
+                Permission::register('show ohdear')->label(__('oh-dear::lang.permission_show'));
             });
         });
-    }
-
-    private function registerServiceProviders(): void
-    {
-        $this->app->register(CommandServiceProvider::class);
     }
 }

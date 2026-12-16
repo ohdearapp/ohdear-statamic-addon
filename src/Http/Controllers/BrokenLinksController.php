@@ -1,21 +1,23 @@
 <?php
 
-namespace Jonassiewertsen\OhDear\Http\Controllers;
+namespace OhDear\StatamicAddon\Http\Controllers;
+
+use Illuminate\Contracts\View\View;
+use OhDear\StatamicAddon\OhDear;
 
 class BrokenLinksController extends Controller
 {
-    public function __invoke()
+    public function __invoke(OhDear $ohDear): View
     {
-        $this->authorize('show ohdear');
+        return $this->page('oh-dear::broken-links', function () use ($ohDear) {
+            $check = $ohDear->check('broken_links');
 
-        if ($this->ohdear === null) {
-            return $this->errorView();
-        }
-
-        $brokenLinks      = $this->ohdear->brokenLinks();
-        $brokenLinksCheck = $this->ohdear->brokenLinksCheck();
-        $url              = $this->ohdear->url();
-
-        return view('oh-dear::brokenLinks.index', compact('brokenLinks', 'brokenLinksCheck', 'url'));
+            return [
+                'monitor' => $ohDear->monitor(),
+                'check' => $check,
+                'reportUrl' => $ohDear->reportUrl('broken_links'),
+                'brokenLinks' => $check->hasRun() ? $ohDear->brokenLinks() : collect(),
+            ];
+        });
     }
 }

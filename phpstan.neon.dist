@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - src
+        - routes
+    tmpDir: build/phpstan
+    ignoreErrors:
+        # Larastan checks view names against an app that has not booted this
+        # addon, so it cannot see the oh-dear view namespace. The tests render every view.
+        -
+            message: '#expects view-string\|null, string given#'
+            identifier: argument.type

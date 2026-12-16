@@ -1,25 +1,22 @@
 <?php
 
-namespace Jonassiewertsen\OhDear\Http\Controllers;
+namespace OhDear\StatamicAddon\Http\Controllers;
 
+use Illuminate\Contracts\View\View;
 use OhDear\PhpSdk\Enums\UptimeSplit;
+use OhDear\StatamicAddon\OhDear;
 
 class UptimeController extends Controller
 {
-    public function __invoke()
+    public function __invoke(OhDear $ohDear): View
     {
-        $this->authorize('show ohdear');
-
-        if ($this->ohdear === null) {
-            return $this->errorView();
-        }
-
-        $pastDays   = $this->ohdear->uptime(now()->subDays(6), now(), UptimeSplit::Day);
-        $pastMonths = $this->ohdear->uptime(now()->subMonths(11), now(), UptimeSplit::Month);
-        $downtimes  = $this->ohdear->downtime(now()->subMonths(5), now());
-        $uptime     = $this->ohdear->uptimeCheck();
-        $url        = $this->ohdear->url();
-
-        return view('oh-dear::uptime.index', compact('pastDays', 'pastMonths', 'downtimes', 'uptime', 'url'));
+        return $this->page('oh-dear::uptime', fn () => [
+            'monitor' => $ohDear->monitor(),
+            'check' => $ohDear->check('uptime'),
+            'reportUrl' => $ohDear->reportUrl('uptime'),
+            'pastDays' => $ohDear->uptime(now()->subDays(6)->startOfDay(), now(), UptimeSplit::Day)->reverse(),
+            'pastMonths' => $ohDear->uptime(now()->subMonths(11)->startOfMonth(), now(), UptimeSplit::Month)->reverse(),
+            'downtimes' => $ohDear->downtime(now()->subMonths(6), now()),
+        ]);
     }
 }

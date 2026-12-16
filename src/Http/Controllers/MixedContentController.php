@@ -1,21 +1,23 @@
 <?php
 
-namespace Jonassiewertsen\OhDear\Http\Controllers;
+namespace OhDear\StatamicAddon\Http\Controllers;
+
+use Illuminate\Contracts\View\View;
+use OhDear\StatamicAddon\OhDear;
 
 class MixedContentController extends Controller
 {
-    public function __invoke()
+    public function __invoke(OhDear $ohDear): View
     {
-        $this->authorize('show ohdear');
+        return $this->page('oh-dear::mixed-content', function () use ($ohDear) {
+            $check = $ohDear->check('mixed_content');
 
-        if ($this->ohdear === null) {
-            return $this->errorView();
-        }
-
-        $mixedContent      = $this->ohdear->mixedContent();
-        $mixedContentCheck = $this->ohdear->mixedContentCheck();
-        $url               = $this->ohdear->url();
-
-        return view('oh-dear::mixedContent.index', compact('mixedContent', 'mixedContentCheck', 'url'));
+            return [
+                'monitor' => $ohDear->monitor(),
+                'check' => $check,
+                'reportUrl' => $ohDear->reportUrl('mixed_content'),
+                'mixedContent' => $check->hasRun() ? $ohDear->mixedContent() : collect(),
+            ];
+        });
     }
 }
