@@ -65,6 +65,7 @@
     "extra": {
         "statamic": {
             "name": "Oh Dear",
+            "slug": "oh-dear",
             "description": "Show your Oh Dear uptime, broken links, mixed content and certificate health in the Statamic control panel."
         },
         "laravel": {

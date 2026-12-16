@@ -1,21 +1,23 @@
 <?php
 
-namespace Jonassiewertsen\OhDear\Http\Controllers;
+namespace OhDear\StatamicAddon\Http\Controllers;
+
+use Illuminate\Contracts\View\View;
+use OhDear\StatamicAddon\OhDear;
 
 class CertificateHealthController extends Controller
 {
-    public function __invoke()
+    public function __invoke(OhDear $ohDear): View
     {
-        $this->authorize('show ohdear');
+        return $this->page('oh-dear::certificate-health', function () use ($ohDear) {
+            $check = $ohDear->check('certificate_health');
 
-        if ($this->ohdear === null) {
-            return $this->errorView();
-        }
-
-        $certificate      = $this->ohdear->certificate();
-        $certificateCheck = $this->ohdear->certificateCheck();
-        $url              = $this->ohdear->url();
-
-        return view('oh-dear::certificate.index', compact('certificate', 'certificateCheck', 'url'));
+            return [
+                'monitor' => $ohDear->monitor(),
+                'check' => $check,
+                'reportUrl' => $ohDear->reportUrl('certificate_health'),
+                'certificate' => $check->hasRun() ? $ohDear->certificateHealth() : null,
+            ];
+        });
     }
 }

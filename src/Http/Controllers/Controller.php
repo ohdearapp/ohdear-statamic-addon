@@ -1,54 +1,31 @@
 <?php
 
-namespace Jonassiewertsen\OhDear\Http\Controllers;
+namespace OhDear\StatamicAddon\Http\Controllers;
 
-use Jonassiewertsen\OhDear\OhDear;
-use Statamic\Http\Controllers\CP\CpController as StatamicCpController;
+use Closure;
+use Illuminate\Contracts\View\View;
+use OhDear\StatamicAddon\Exceptions\OhDearUnavailable;
+use Statamic\Http\Controllers\CP\CpController;
 
-abstract class Controller extends StatamicCpController
+abstract class Controller extends CpController
 {
     /**
-     * @var OhDear|null
-     */
-    public $ohdear;
-
-    public function __construct()
-    {
-        $this->ohdear = $this->fetchOhDear();
-    }
-
-    /**
-     * Will return the OhDear instance, if the connection has been successfull
+     * Renders the view with the data from Oh Dear, or an error page when Oh Dear cannot be reached.
      *
-     * @return OhDear|null
+     * @param  Closure(): array<string, mixed>  $data
      */
-    public function fetchOhDear()
+    protected function page(string $view, Closure $data): View
     {
-        $ohdear = new OhDear;
+        $this->authorize('show ohdear');
 
-        if ($this->dataNull($ohdear)) {
-            return null;
+        try {
+            return view($view, $data());
+        } catch (OhDearUnavailable $exception) {
+            if ($exception->getPrevious()) {
+                report($exception);
+            }
+
+            return view('oh-dear::error', ['message' => $exception->getMessage()]);
         }
-
-        return $ohdear;
-    }
-
-    /**
-     * Returning the default error view
-     */
-    public function errorView()
-    {
-        return response()->view('oh-dear::error.problem');
-    }
-
-    /**
-     * Checking if the returned data is null
-     *
-     * @param $ohdear
-     * @return bool
-     */
-    private function dataNull($ohdear)
-    {
-        return $ohdear->ohDear === null || $ohdear->site === null;
     }
 }
