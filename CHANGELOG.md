@@ -2,7 +2,7 @@
 
 All notable changes to this addon are listed here.
 
-## 3.0.0 - Unreleased
+## 3.0.0 - 2026-12-16
 
 Oh Dear now maintains this addon. Jonas Siewertsen built versions 1 and 2 as `jonassiewertsen/statamic-oh-dear`.
 
