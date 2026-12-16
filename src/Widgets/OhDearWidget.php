@@ -2,6 +2,7 @@
 
 namespace OhDear\StatamicAddon\Widgets;
 
+use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Contracts\View\View;
 use OhDear\StatamicAddon\Exceptions\OhDearUnavailable;
 use OhDear\StatamicAddon\OhDear;
@@ -10,6 +11,7 @@ use Statamic\Widgets\Widget;
 
 class OhDearWidget extends Widget
 {
+    /** @var string */
     protected static $handle = 'oh_dear';
 
     public function __construct(
@@ -18,7 +20,13 @@ class OhDearWidget extends Widget
 
     public function html(): View|string
     {
-        if (! User::current()?->can('show ohdear')) {
+        $user = User::current();
+
+        if (! $user instanceof Authorizable) {
+            return '';
+        }
+
+        if (! $user->can('show ohdear')) {
             return '';
         }
 
