@@ -25,6 +25,10 @@ abstract class TestCase extends AddonTestCase
     {
         MockClient::destroyGlobal();
 
+        if ($this->app->isDownForMaintenance()) {
+            $this->app->maintenanceMode()->deactivate();
+        }
+
         parent::tearDown();
     }
 
@@ -34,5 +38,7 @@ abstract class TestCase extends AddonTestCase
 
         $app['config']->set('oh-dear.api_key', 'test-token');
         $app['config']->set('oh-dear.monitor_id', '1234');
+        $app['config']->set('statamic.users.repositories.file.paths.roles', __DIR__.'/__fixtures__/dev-null/roles.yaml');
+        $app['config']->set('statamic.users.repositories.file.paths.groups', __DIR__.'/__fixtures__/dev-null/groups.yaml');
     }
 }

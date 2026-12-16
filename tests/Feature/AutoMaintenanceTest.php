@@ -8,12 +8,6 @@ beforeEach(function () {
     config()->set('oh-dear.auto_maintenance', true);
 });
 
-afterEach(function () {
-    if (app()->isDownForMaintenance()) {
-        app()->maintenanceMode()->deactivate();
-    }
-});
-
 it('starts a maintenance period when the application goes down', function () {
     $mockClient = fakeOhDear();
 

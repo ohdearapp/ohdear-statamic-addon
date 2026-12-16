@@ -6,3 +6,4 @@ build
 composer.lock
 coverage
 vendor
+/tests/__fixtures__
