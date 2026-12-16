@@ -1,9 +1,8 @@
 .DS_Store
 .idea
+.phpunit.cache
+.phpunit.result.cache
 build
 composer.lock
-docs
-vendor
 coverage
-/node_modules/
-.phpunit.result.cache
+vendor

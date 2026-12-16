@@ -1,42 +1,78 @@
 {
-  "name": "jonassiewertsen/statamic-oh-dear",
-  "description": "An Oh Dear integration for Statamic v3, v4 and v5.",
-  "keywords": [
-    "Statamic",
-    "Addon",
-    "Oh",
-    "Dear"
-  ],
-  "license": "proprietary",
-  "type": "statamic-addon",
-  "autoload": {
-    "psr-4": {
-      "Jonassiewertsen\\OhDear\\": "src"
-    }
-  },
-  "authors": [
-    {
-      "name": "Jonas Siewertsen"
-    }
-  ],
-  "support": {
-    "email": "mail@jonassiewertsen.com"
-  },
-  "require": {
-    "php": "^8.1",
-    "illuminate/support": "^11.0 || ^10.0 || ^9.0",
-    "statamic/cms": "^5.0 || ^4.0 || ^3.0",
-    "ohdearapp/ohdear-php-sdk": "^4.4.0"
-  },
-  "extra": {
-    "statamic": {
-      "name": "Oh Dear",
-      "description": "An Oh Dear integration for Statamic v3, v4 and v5."
+    "name": "ohdearapp/ohdear-statamic-addon",
+    "description": "Show your Oh Dear uptime, broken links, mixed content and certificate health in the Statamic control panel.",
+    "keywords": [
+        "statamic",
+        "addon",
+        "oh dear",
+        "monitoring",
+        "uptime"
+    ],
+    "homepage": "https://github.com/ohdearapp/ohdear-statamic-addon",
+    "license": "MIT",
+    "type": "statamic-addon",
+    "authors": [
+        {
+            "name": "Jonas Siewertsen",
+            "homepage": "https://jonassiewertsen.com",
+            "role": "Original author"
+        },
+        {
+            "name": "Oh Dear",
+            "email": "support@ohdear.app",
+            "homepage": "https://ohdear.app",
+            "role": "Maintainer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/ohdearapp/ohdear-statamic-addon/issues",
+        "source": "https://github.com/ohdearapp/ohdear-statamic-addon"
     },
-    "laravel": {
-      "providers": [
-        "Jonassiewertsen\\OhDear\\ServiceProvider"
-      ]
-    }
-  }
+    "require": {
+        "php": "^8.3",
+        "ohdearapp/ohdear-php-sdk": "^4.7",
+        "statamic/cms": "^6.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.24",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "pestphp/pest": "^4.0 || ^5.0",
+        "pestphp/pest-plugin-laravel": "^4.0 || ^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "OhDear\\StatamicAddon\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "OhDear\\StatamicAddon\\Tests\\": "tests"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest",
+        "format": "vendor/bin/pint",
+        "analyse": "vendor/bin/phpstan analyse"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "pixelfear/composer-dist-plugin": true
+        }
+    },
+    "extra": {
+        "statamic": {
+            "name": "Oh Dear",
+            "description": "Show your Oh Dear uptime, broken links, mixed content and certificate health in the Statamic control panel."
+        },
+        "laravel": {
+            "providers": [
+                "OhDear\\StatamicAddon\\ServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }
