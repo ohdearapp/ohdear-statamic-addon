@@ -4,19 +4,13 @@
             <ui-alert variant="error" heading="{{ __('oh-dear::lang.error_title') }}" text="{{ $error }}" :live="false"></ui-alert>
         </div>
     @else
-        <table class="data-table">
-            <tbody>
-                @foreach ($checks as $type => $check)
-                    <tr>
-                        <td>
-                            <a href="{{ cp_route('oh-dear.'.str_replace('_', '-', $type)) }}" class="hover:underline">{{ __("oh-dear::lang.{$type}") }}</a>
-                        </td>
-                        <td class="text-end">
-                            <ui-badge color="{{ $check->color() }}" text="{{ $check->label() }}" pill></ui-badge>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+            @foreach ($checks as $type => $check)
+                <div class="flex items-center justify-between gap-3 px-4.5 py-2.5 text-sm">
+                    <a href="{{ cp_route('oh-dear.'.str_replace('_', '-', $type)) }}" class="hover:underline">{{ __("oh-dear::lang.{$type}") }}</a>
+                    <ui-badge color="{{ $check->color() }}" text="{{ $check->label() }}" pill></ui-badge>
+                </div>
+            @endforeach
+        </div>
     @endisset
 </ui-widget>
